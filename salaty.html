@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سجادة صلاتي</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e4f4ef;--card:#fff;--text:#16413a;--sub:#527a71;--acc:#1f9d84;--gold:#f2b632;--ok:#27b35a;--bad:#d64f4f;--line:#c3e3da;--soft:#d6efe8;--mat:#c9684a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10231f;--card:#193a33;--text:#e8f6f1;--sub:#9cc7bb;--acc:#4fd1b5;--gold:#ffcf5c;--ok:#5fd18c;--bad:#ff8080;--line:#2c5a4f;--soft:#21463e;--mat:#a8553b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10231f;--card:#193a33;--text:#e8f6f1;--sub:#9cc7bb;--acc:#4fd1b5;--gold:#ffcf5c;--ok:#5fd18c;--bad:#ff8080;--line:#2c5a4f;--soft:#21463e;--mat:#a8553b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;text-align:center}
+h1{margin:4px 0;font-size:1.9rem;color:var(--acc)}
+h2{margin:4px 0 6px;font-size:1.2rem}
+.hero{font-size:3rem;margin:6px 0}
+.sub{color:var(--sub);margin:6px 0}
+.bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+.mat{background:var(--mat);border:3px solid var(--gold);border-radius:16px;padding:12px 8px;margin:10px 0}
+.slots{display:flex;gap:8px;justify-content:center}
+.slot{flex:1;max-width:120px;min-height:94px;border:2px dashed rgba(255,255,255,.7);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85rem;background:rgba(255,255,255,.12)}
+.slot.f{background:#fff;color:#16413a;border:2px solid var(--ok)}
+.slot .e{font-size:2.2rem}.slot .n{font-size:1.3rem}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.o{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 2px;font:inherit;font-weight:800;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85rem}
+.o .e{font-size:2.5rem}
+.o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card))}
+.o.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--card));animation:sh .3s}
+.o.hint{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent)}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{border:0;border-radius:16px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;padding:11px 24px;cursor:pointer;margin:8px 4px 0}
+.btn.g2{background:var(--soft);color:var(--text);font-size:.9rem;padding:8px 14px}
+.fb{min-height:1.5em;font-weight:800;margin-top:10px}
+.stars{font-size:2rem;color:var(--gold);margin:8px 0}
+</style>
+</head>
+<body>
+<main><div class="card" id="box"></div></main>
+<script>
+var Q=[
+{t:"الحركة ١: ضع الحركة الصحيحة في المكان ١ — ماذا نفعل أولًا في الصلاة؟",say:"ضع الصورة في المكان الأول. ما هي الحركة الأولى؟",
+ o:[["🙇‍♂️","الركوع"],["🧍‍♂️","الوقوف والقراءة"],["🛐","السجود"]],a:1,yes:"أحسنت يا بطل!"},
+{t:"الحركة ٢: ضع الحركة الصحيحة في المكان ٢ — ماذا بعد الوقوف؟",say:"ضع الصورة في المكان الثاني. ماذا بعد الوقوف والقراءة؟",
+ o:[["🛐","السجود"],["🙇‍♂️","الركوع"],["🧎‍♂️","الجلوس بين السجدتين"]],a:1,yes:"أحسنت يا بطل!"}
+];
+var i=0,score=0,first=true,placed=[],box=document.getElementById("box"),ac=null;
+function say(s){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.lang="ar-SA";u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function ding(){tone(523,.1);setTimeout(function(){tone(659,.1)},110);setTimeout(function(){tone(784,.2)},220)}
+function intro(){
+ i=0;score=0;placed=[];
+ box.innerHTML='<div class="hero">🕌🧒🧕</div><h1>سجادة صلاتي</h1><p class="sub">رتّب حركات الصلاة بالترتيب الصحيح</p><p class="sub">إعداد الطالبة: نورا هيثم جمال</p><button class="btn" id="go">هيا نبدأ 🚀</button>';
+ document.getElementById("go").onclick=function(){say("مرحبًا يا أصدقائي! أمامكم صور لحركات الصلاة، ساعدونا في ترتيبها بشكل صحيح حتى تكتمل صلاتنا");setTimeout(show,500)};
+}
+function slots(){
+ var h='<div class="mat"><div class="slots">';
+ for(var k=0;k<Q.length;k++){
+  var p=placed[k];
+  h+='<div class="slot'+(p?" f":"")+'">'+(p?'<span class="e">'+p[0]+'</span><span>'+p[1]+'</span>':'<span class="n">'+(k+1)+'</span>')+'</div>';
+ }
+ return h+'</div></div>';
+}
+function show(){
+ var q=Q[i];first=true;
+ box.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><h2>'+q.t+'</h2>'+slots()+'<div class="g" id="g"></div><div class="fb" id="fb"></div><div id="nx"></div><button class="btn g2" id="hp">💡 مساعدة</button><button class="btn g2" id="sp">🔊 اسمع التعليمات</button>';
+ var g=document.getElementById("g");
+ q.o.forEach(function(x,k){var b=document.createElement("button");b.className="o";b.innerHTML='<span class="e">'+x[0]+'</span>'+x[1];b.onclick=function(){pick(k,b)};g.appendChild(b)});
+ document.getElementById("sp").onclick=function(){say(q.say)};
+ document.getElementById("hp").onclick=function(){
+  var c=g.children[q.a];c.classList.add("hint");say("انظر إلى الصورة المضيئة");setTimeout(function(){c.classList.remove("hint")},3000)};
+ setTimeout(function(){say(q.say)},300);
+}
+function pick(k,b){
+ var q=Q[i],fb=document.getElementById("fb");
+ if(k===q.a){
+  b.classList.add("ok");ding();if(first)score++;placed[i]=q.o[k];
+  fb.style.color="var(--ok)";fb.textContent="⭐ "+q.yes;say(q.yes);
+  document.querySelectorAll(".o").forEach(function(x){x.disabled=true});
+  document.querySelectorAll(".slot")[i].outerHTML='<div class="slot f"><span class="e">'+q.o[k][0]+'</span><span>'+q.o[k][1]+'</span></div>';
+  document.getElementById("nx").innerHTML='<button class="btn" id="n">'+(i<Q.length-1?"الحركة التالية ◀":"إنهاء 🏁")+'</button>';
+  document.getElementById("n").onclick=function(){i++;i<Q.length?show():end()};
+ }else{
+  first=false;b.classList.add("bad");b.disabled=true;tone(200,.25);
+  fb.style.color="var(--bad)";fb.textContent="💪 حاول مرة أخرى";say("حاول مرة أخرى");
+ }
+}
+function end(){
+ box.innerHTML='<div class="bar"><i style="width:100%"></i></div><div class="hero">🏆</div><h1>برافو يا أبطال!</h1><p class="sub">لقد تعرفتم على بعض حركات الصلاة</p>'+slots()+'<div class="stars">'+(score===2?"★ ★ ★ ★ ★":score===1?"★ ★ ★":"★ ★")+'</div><p><b>أجبت إجابة صحيحة من أول مرة على '+score+' من ٢</b></p><button class="btn" id="ag">🔁 العب مرة أخرى</button>';
+ ding();setTimeout(ding,400);say("برافو يا أبطال! لقد تعرفتم على بعض حركات الصلاة. أنتم رائعون!");
+ document.getElementById("ag").onclick=intro;
+}
+intro();
+</script>
+</body>
+</html>
